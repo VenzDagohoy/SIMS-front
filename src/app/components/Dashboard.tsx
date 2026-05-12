@@ -2,13 +2,17 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "../../lib/supabase";
 import { toast } from "sonner";
-import { LogOut, GraduationCap, Users, BookOpen } from "lucide-react";
+import { LogOut, GraduationCap, Users, BookOpen, Settings } from "lucide-react";
 
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { Badge } from "./ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+
+import { CourseManagement } from "./CourseManagement";
+import { EnrollmentManagement } from "./EnrollmentManagement";
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -55,7 +59,7 @@ export function Dashboard() {
             console.warn("Backend not running or unreachable for GPA calc.");
           }
         } 
-        else if (userRole === "Faculty" || userRole === "Registrar") {
+        else if (userRole === "Faculty") {
           // Fetch Roster (Enrollments without a final grade yet)
           const { data: rosterData, error } = await supabase
             .from("enrollments")
@@ -133,7 +137,7 @@ export function Dashboard() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Lakeview SIMS</h1>
           <p className="text-muted-foreground flex items-center gap-2 mt-1">
-            {userRole === "Student" ? <GraduationCap className="w-4 h-4"/> : <Users className="w-4 h-4"/>}
+            {userRole === "Student" ? <GraduationCap className="w-4 h-4"/> : userRole === "Registrar" ? <Settings className="w-4 h-4"/> : <Users className="w-4 h-4"/>}
             Welcome, {userName} ({userRole})
           </p>
         </div>
@@ -205,8 +209,8 @@ export function Dashboard() {
           </>
         )}
 
-        {/* --- FACULTY / REGISTRAR VIEW --- */}
-        {(userRole === "Faculty" || userRole === "Registrar") && (
+        {/* --- FACULTY VIEW --- */}
+        {userRole === "Faculty" && (
           <Card>
             <CardHeader>
               <CardTitle>Active Class Roster</CardTitle>
@@ -261,6 +265,22 @@ export function Dashboard() {
               )}
             </CardContent>
           </Card>
+        )}
+
+        {/* --- REGISTRAR VIEW (Tabbed Interface) --- */}
+        {userRole === "Registrar" && (
+          <Tabs defaultValue="courses" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 max-w-[400px] mb-6">
+              <TabsTrigger value="courses">Course Management</TabsTrigger>
+              <TabsTrigger value="enrollment">Student Enrollment</TabsTrigger>
+            </TabsList>
+            <TabsContent value="courses">
+              <CourseManagement />
+            </TabsContent>
+            <TabsContent value="enrollment">
+              <EnrollmentManagement />
+            </TabsContent>
+          </Tabs>
         )}
 
       </div>

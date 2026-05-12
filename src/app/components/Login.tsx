@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { GraduationCap, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "../../lib/supabase"; // Added Supabase connection
 
 export function Login() {
   const navigate = useNavigate();
@@ -17,41 +18,77 @@ export function Login() {
 
   const roles = ["Student", "Faculty", "Registrar/Admin"];
 
+  // GHOST BUSTER: Force clear any lingering fake data when the login screen loads
+  useEffect(() => {
+    localStorage.clear();
+  }, []);
+
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
+    // Ensure "Registrar/Admin" correctly maps to "Registrar" for the database
+    const dbRole = role === "Registrar/Admin" ? "Registrar" : role;
+
     try {
-      // Simulate network request
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
       if (isSignUp) {
-        // Mock Sign Up
-        toast.success("Account created! You can now log in.");
-        setIsSignUp(false); // Switch back to login view
+        // --- REAL SIGN UP LOGIC ---
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+          email,
+          password,
+        });
+
+        if (authError) throw authError;
+
+        if (authData.user) {
+          const { error: profileError } = await supabase.from("profiles").insert({
+            id: authData.user.id,
+            full_name: fullName,
+            institutional_id: institutionalId,
+            role: dbRole,
+          });
+
+          if (profileError) throw profileError;
+          
+          toast.success("Account created! You can now log in.");
+          setIsSignUp(false); // Switch back to login view
+          setPassword(""); // Clear password field for security
+        }
       } else {
-        // Mock Login
-        // In a real app we'd fetch this from the database based on the auth session
-        const actualRole = isSignUp ? role : "Student"; // Defaulting mock login to Student, but we can save it to localStorage
-        
-        // For the sake of the mock, if user selects a role during signup, we won't have it on login. 
-        // We'll just hardcode it or use the selected role in the state for now.
-        const activeRole = "Student"; 
+        // --- REAL LOGIN LOGIC ---
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
 
-        localStorage.setItem("userRole", role);
-        localStorage.setItem("userName", fullName || "Student User");
-        localStorage.setItem("userId", "mock-uuid-1234");
+        if (authError) throw authError;
 
-        toast.success(`Welcome back!`);
-        navigate("/dashboard");
+        if (authData.user) {
+          const { data: profileData, error: profileError } = await supabase
+            .from("profiles")
+            .select("role, full_name")
+            .eq("id", authData.user.id)
+            .single();
+
+          if (profileError) throw profileError;
+
+          // Save REAL data to localStorage
+          localStorage.setItem("userRole", profileData.role);
+          localStorage.setItem("userName", profileData.full_name);
+          localStorage.setItem("userId", authData.user.id);
+
+          toast.success(`Welcome back, ${profileData.full_name}!`);
+          navigate("/dashboard");
+        }
       }
     } catch (error: any) {
-      toast.error(error.message || "An error occurred during authentication.");
+      toast.error(error.message || "Invalid login credentials.");
     } finally {
       setIsLoading(false);
     }
   };
 
+  // --- EVERYTHING BELOW THIS LINE IS YOUR EXACT UNTOUCHED DESIGN ---
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-white font-sans">
       {/* Left Half - Branding & Trust */}
