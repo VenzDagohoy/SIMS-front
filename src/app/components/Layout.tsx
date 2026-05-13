@@ -84,49 +84,7 @@ export function Layout() {
               {NAV_ITEMS.find((n) => n.path === location.pathname)?.name || "Faculty Portal"}
             </h1>
           </div>
-          
-          <div className="flex items-center space-x-6">
-            <div className="flex items-center text-right mr-4">
-              <div className="mr-4">
-                {userRole === "Faculty" && (
-                  <>
-                    <p className="text-sm font-semibold text-gray-900">Prof. Robert Smith</p>
-                    <p className="text-xs text-gray-500 font-medium tracking-wide">Dept. of Computer Science</p>
-                  </>
-                )}
-                {userRole === "Student" && (
-                  <>
-                    <p className="text-sm font-semibold text-gray-900">Eleanor Vance</p>
-                    <p className="text-xs text-gray-500 font-medium tracking-wide">BS Computer Science - 2nd Yr</p>
-                  </>
-                )}
-                {userRole === "Registrar/Admin" && (
-                  <>
-                    <p className="text-sm font-semibold text-gray-900">Admin Portal</p>
-                    <p className="text-xs text-gray-500 font-medium tracking-wide">System Administrator</p>
-                  </>
-                )}
-              </div>
-              <img 
-                src={
-                  userRole === "Faculty" 
-                    ? "https://images.unsplash.com/photo-1758685734414-951a86561065?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBtYWxlJTIwcHJvZmVzc29yJTIwcG9ydHJhaXQlMjBzbWlsaW5nfGVufDF8fHx8MTc3Nzk4MjEzNnww&ixlib=rb-4.1.0&q=80&w=1080"
-                    : userRole === "Student"
-                    ? "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdHVkZW50JTIwZmVtYWxlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzc3OTgyNTIyfDA&ixlib=rb-4.1.0&q=80&w=1080"
-                    : "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhZG1pbiUyMHByb2Zlc3Npb25hbHxlbnwwfHx8fDE3Nzc5ODI1NDh8MA&ixlib=rb-4.1.0&q=80&w=1080"
-                } 
-                alt="User Profile" 
-                className="w-10 h-10 rounded-full object-cover border border-gray-200"
-              />
-            </div>
-            
-            <div className="h-8 w-px bg-gray-200"></div>
-            
-            <Link onClick={handleSignOut} to="/" className="flex items-center text-sm font-medium text-gray-600 hover:text-red-600 focus:outline-none transition-colors">
-              <LogOut className="h-4 w-4 mr-2" />
-              Sign Out
-            </Link>
-          </div>
+      
         </header>
 
         {/* Page Content */}

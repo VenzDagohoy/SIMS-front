@@ -25,6 +25,7 @@ export function Dashboard() {
   // Dynamic State
   const [studentGrades, setStudentGrades] = useState<any[]>([]);
   const [studentGpa, setStudentGpa] = useState<string>("0.00");
+  const [totalUnits, setTotalUnits] = useState<number>(0);
   const [facultyRoster, setFacultyRoster] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [gradeInputs, setGradeInputs] = useState<Record<string, string>>({});
@@ -46,7 +47,15 @@ export function Dashboard() {
             .eq("student_id", userId);
           
           if (error) throw error;
-          if (gradesData) setStudentGrades(gradesData);
+          if (gradesData) {
+            setStudentGrades(gradesData);
+            
+            // Calculate the total enrolled units
+            const calculatedUnits = gradesData.reduce((sum, record) => {
+              return sum + (record.courses?.units || 0);
+            }, 0);
+            setTotalUnits(calculatedUnits);
+          }
 
           // Fetch GPA dynamically from Python FastAPI Backend
           try {
@@ -165,7 +174,7 @@ export function Dashboard() {
                   <CardTitle className="text-sm font-medium text-muted-foreground">Total Enrolled Units</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-4xl font-bold">18</div>
+                  <div className="text-4xl font-bold text-blue-900">{totalUnits}</div>
                 </CardContent>
               </Card>
             </div>
