@@ -100,10 +100,21 @@ export function Dashboard() {
     }
 
     try {
-      // Send directly to FastAPI Logic Engine for strict validation
+      // 1. Get the current user's secure token from Supabase
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast.error("Security Error: You must be logged in to submit grades.");
+        return;
+      }
+
+      // 2. Send request to FastAPI with the token securely attached in the Headers
       const response = await fetch("http://localhost:8000/api/grades/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}` // <--- SECURE TOKEN ADDED HERE
+        },
         body: JSON.stringify({
           student_id: studentId,
           course_id: courseId,
