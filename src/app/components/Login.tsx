@@ -68,7 +68,7 @@ export function Login() {
             .from("profiles")
             .select("role, full_name")
             .eq("id", authData.user.id)
-            .single();
+            .maybeSingle();
 
           if (profileError) throw profileError;
 

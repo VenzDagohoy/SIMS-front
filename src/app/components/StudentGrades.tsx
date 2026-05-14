@@ -34,7 +34,7 @@ export function StudentGrades() {
     fetchGrades();
   }, [userId]);
 
-  const handlePrintTranscript = async () => {
+  async function handlePrintTranscript() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
