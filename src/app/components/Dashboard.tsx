@@ -58,11 +58,23 @@ export function Dashboard() {
           }
 
           // Fetch GPA dynamically from Python FastAPI Backend
+          // Fetch GPA dynamically from Python FastAPI Backend
           try {
-            const gpaResponse = await fetch(`http://localhost:8000/api/students/${userId}/gpa`);
-            if (gpaResponse.ok) {
-              const gpaData = await gpaResponse.json();
-              setStudentGpa(gpaData.gpa.toFixed(2));
+            // 1. Get the current user's secure token
+            const { data: { session } } = await supabase.auth.getSession();
+            
+            if (session) {
+              // 2. Attach the token to the Headers
+              const gpaResponse = await fetch(`http://localhost:8000/api/students/${userId}/gpa`, {
+                headers: {
+                  "Authorization": `Bearer ${session.access_token}`
+                }
+              });
+              
+              if (gpaResponse.ok) {
+                const gpaData = await gpaResponse.json();
+                setStudentGpa(gpaData.gpa.toFixed(2));
+              }
             }
           } catch (backendError) {
             console.warn("Backend not running or unreachable for GPA calc.");

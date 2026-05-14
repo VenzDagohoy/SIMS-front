@@ -1,33 +1,42 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter } from "react-router";
+import { Login } from "./components/Login";
 import { Layout } from "./components/Layout";
 import { Dashboard } from "./components/Dashboard";
-import { Login } from "./components/Login";
-
-// For pages that aren't built yet, we can create a simple placeholder component
-function PlaceholderPage() {
-  return (
-    <div className="flex items-center justify-center h-full">
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold text-gray-700">Coming Soon</h2>
-        <p className="text-gray-500 mt-2">This module is currently under development.</p>
-      </div>
-    </div>
-  );
-}
+import { StudentCourses } from "./components/StudentCourses";
+import { StudentGrades } from "./components/StudentGrades";
+import { NotFound } from "./components/NotFound"; // <-- 1. Import your new error page
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    Component: Login,
+    element: <Login />,
+    errorElement: <NotFound /> // <-- Catch errors on the login page
   },
   {
     path: "/dashboard",
-    Component: Layout,
+    element: <Layout />,
+    errorElement: <NotFound />, // <-- Catch errors inside the layout
     children: [
-      { index: true, Component: Dashboard },
-      { path: "classes", Component: PlaceholderPage },
-      { path: "advisees", Component: PlaceholderPage },
-      { path: "*", Component: PlaceholderPage },
-    ],
+      {
+        path: "", 
+        element: <Dashboard />,
+      },
+      {
+        path: "courses", 
+        element: <StudentCourses />,
+      },
+      {
+        path: "grades", 
+        element: <StudentGrades />,
+      },
+      {
+        path: "*", // <-- Catch-all: Any unknown /dashboard/... link goes here
+        element: <NotFound />
+      }
+    ]
   },
+  {
+    path: "*", // <-- Catch-all for any completely random URLs
+    element: <NotFound />
+  }
 ]);
